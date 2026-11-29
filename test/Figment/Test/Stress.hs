@@ -33,13 +33,13 @@ import Test.Tasty.QuickCheck (QuickCheckTests (..), testProperty)
 
 import Figment
 import Figment.Aeson (fromAeson, toAeson)
-import Figment.Jail qualified as Jail
 import Figment.Path (fromSegments)
 import Figment.Provider.Cli qualified as Cli
 import Figment.Provider.Env qualified as Env
 import Figment.Value qualified as V
 
 #if !defined(mingw32_HOST_OS)
+import Figment.Jail qualified as Jail
 import System.Posix.Files (createNamedPipe, ownerReadMode, ownerWriteMode, unionFileModes)
 #endif
 
