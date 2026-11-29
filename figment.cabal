@@ -109,6 +109,8 @@ library
     , time        >= 1.9    && < 1.15
     , toml-parser >= 2.0    && < 2.1
     , vector      >= 0.13   && < 0.14
+  if !os(windows)
+    build-depends: unix >= 2.8 && < 2.9
 
 test-suite figment-test
   import:           shared
@@ -128,6 +130,7 @@ test-suite figment-test
     Figment.Test.Adversarial
     Figment.Test.Hardening
     Figment.Test.AuditFixes
+    Figment.Test.Stress
     Figment.Test.Readme
     Figment.Test.Tutorial
   build-depends:
@@ -144,9 +147,12 @@ test-suite figment-test
     , tasty-hunit  >= 0.10 && < 0.11
     , tasty-quickcheck >= 0.10 && < 0.12
     , QuickCheck   >= 2.14 && < 2.17
+    , scientific
     , text
     , time
     , vector
+  if !os(windows)
+    build-depends: unix
   ghc-options:      -threaded -rtsopts "-with-rtsopts=-N"
 
 benchmark figment-bench

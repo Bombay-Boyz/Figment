@@ -4,38 +4,40 @@ import System.Directory (getCurrentDirectory)
 import System.FilePath ((</>))
 import Test.Tasty
 
-import qualified Figment.Test.Adversarial as Adversarial
-import qualified Figment.Test.AuditFixes as AuditFixes
-import qualified Figment.Test.Cli as Cli
-import qualified Figment.Test.Decode as Decode
-import qualified Figment.Test.Env as Env
-import qualified Figment.Test.Errors as Errors
-import qualified Figment.Test.Figment as Figment
-import qualified Figment.Test.Hardening as Hardening
-import qualified Figment.Test.MergeLaws as MergeLaws
-import qualified Figment.Test.Partial as Partial
-import qualified Figment.Test.Providers as Providers
-import qualified Figment.Test.Readme as Readme
-import qualified Figment.Test.Tutorial as Tutorial
+import Figment.Test.Adversarial qualified as Adversarial
+import Figment.Test.AuditFixes qualified as AuditFixes
+import Figment.Test.Cli qualified as Cli
+import Figment.Test.Decode qualified as Decode
+import Figment.Test.Env qualified as Env
+import Figment.Test.Errors qualified as Errors
+import Figment.Test.Figment qualified as Figment
+import Figment.Test.Hardening qualified as Hardening
+import Figment.Test.MergeLaws qualified as MergeLaws
+import Figment.Test.Partial qualified as Partial
+import Figment.Test.Providers qualified as Providers
+import Figment.Test.Readme qualified as Readme
+import Figment.Test.Stress qualified as Stress
+import Figment.Test.Tutorial qualified as Tutorial
 
 main :: IO ()
 main = do
-  -- resolved before any test runs: Jail changes the working directory
-  goldenDir <- (</> ("test" </> "golden")) <$> getCurrentDirectory
-  defaultMain $
-    testGroup
-      "figment"
-      [ MergeLaws.tests
-      , Figment.tests
-      , Decode.tests
-      , Partial.tests
-      , Providers.tests
-      , Env.tests
-      , Cli.tests
-      , Errors.tests goldenDir
-      , Adversarial.tests
-      , Hardening.tests
-      , AuditFixes.tests
-      , Readme.tests
-      , Tutorial.tests
-      ]
+    -- resolved before any test runs: Jail changes the working directory
+    goldenDir <- (</> ("test" </> "golden")) <$> getCurrentDirectory
+    defaultMain $
+        testGroup
+            "figment"
+            [ MergeLaws.tests
+            , Figment.tests
+            , Decode.tests
+            , Partial.tests
+            , Providers.tests
+            , Env.tests
+            , Cli.tests
+            , Errors.tests goldenDir
+            , Adversarial.tests
+            , Hardening.tests
+            , AuditFixes.tests
+            , Stress.tests
+            , Readme.tests
+            , Tutorial.tests
+            ]
