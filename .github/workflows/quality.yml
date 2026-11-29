@@ -104,12 +104,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: haskell-actions/run-fourmolu@v11
-        with:
-          pattern: |
-            src/**/*.hs
-            test/**/*.hs
-            bench/**/*.hs
+      # The binary is run directly (not through run-fourmolu) so that it reads
+      # figment.cabal: that is where the language and the operator fixities
+      # of the dependencies come from, and formatting differs without them.
+      # The version is pinned; upgrade it together with a reformat.
+      - name: Install fourmolu 0.21.0.0
+        run: |
+          curl -fsSL -o fourmolu.zip \
+            https://github.com/fourmolu/fourmolu/releases/download/v0.21.0.0/fourmolu-0.21.0.0-linux-x86_64.zip
+          unzip -q fourmolu.zip
+          chmod +x fourmolu-0.21.0.0-linux-x86_64/fourmolu
+      - name: Check formatting
+        run: ./fourmolu-0.21.0.0-linux-x86_64/fourmolu --mode check src test bench
 
   # The library touches the file system, the environment and paths, which
   # differ per OS. Green on every OS, so blocking.
