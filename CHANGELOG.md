@@ -13,7 +13,20 @@ New modules make this a minor version under the PVP.
   provider, native name (such as `APP_DB__PORT`), file and position, and
   never a value, so the output is safe to log.
 
+- `FromConfig NominalDiffTime`: a number of seconds, or text such as `30s`,
+  `250ms`, `1.5h`, `1h30m`; `parseDuration` is exported.
+- `enumKey`: a `FromConfigKey` for enumerations, so `Map Colour a` decodes.
+- Stress, fuzz and differential tests (`Figment.Test.Stress`): hostile text in
+  every format never throws, hangs or exceeds the limits; JSON is compared
+  with aeson, YAML with JSON, TOML with a reference writer; paths and
+  durations are property-tested. A nightly `fuzz.yml` workflow runs them
+  with 200 000 cases per property.
+
 ### Fixed
+- A named pipe (FIFO) passed to `file` is refused with an error instead of
+  blocking start-up until a writer appears (POSIX; new dependency `unix`).
+- 22 hlint findings in the library; the hlint, format and OS-matrix CI jobs
+  are now blocking.
 - Merging two arrays with `Adjoin` or `Admerge` now keeps the container's
   provenance according to the merge order, as dictionaries do.
 - Structured environment and command-line values are rejected by a linear

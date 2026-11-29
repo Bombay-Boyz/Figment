@@ -1,0 +1,43 @@
+name: Fuzz
+
+# A long randomised run of the stress and differential tests (hostile text
+# in every format, JSON against aeson, TOML and YAML round trips, paths,
+# durations). The normal CI runs 300 cases of each; this runs far more, on
+# a schedule, so a rare failure is found here and not by a user. On a
+# failure the log prints the replay seed (--quickcheck-replay).
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "QuickCheck cases per property"
+        default: "200000"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.12.4"
+          cabal-version: "latest"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cabal/packages
+            ~/.cabal/store
+            dist-newstyle
+          key: fuzz-${{ runner.os }}-${{ hashFiles('figment.cabal') }}
+      - name: Build
+        run: cabal build figment-test --enable-tests
+      - name: Fuzz
+        run: >
+          cabal test figment-test --enable-tests
+          --test-options="-p stress --quickcheck-tests ${{ github.event.inputs.cases || '200000' }}"

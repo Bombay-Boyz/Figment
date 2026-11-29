@@ -149,6 +149,12 @@ hidden; `andThen` gives you sequencing when you need it.
 Strict by default: a string is not a number. `F.extractLossy` accepts
 `"8080"` for numbers and `"yes"` for booleans (Rust's `extract_lossy`).
 
+Durations: `NominalDiffTime` decodes from a number of seconds or from
+text such as `"250ms"`, `"30s"`, `"1.5h"` or `"1h30m"` (units `ms s m h d w`;
+months and years are refused because they have no fixed length).
+Maps keyed by an enumeration decode too: write
+`instance FromConfigKey Colour where fromConfigKey = enumKey`.
+
 Magic types: `Tagged a` carries the value's provider, profile, position
 and path. `RelativePath` resolves a path written in a file against
 *that file's* directory. `ViaAeson a` reuses an existing `FromJSON`
