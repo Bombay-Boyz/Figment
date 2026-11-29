@@ -64,7 +64,7 @@ module Figment.Decode (
     suggestAt,
 ) where
 
-import Data.Char (isDigit, isLower, isUpper, toLower)
+import Data.Char (isAsciiLower, isAsciiUpper, isDigit, isLower, isUpper, toLower)
 import Data.Int (Int16, Int32, Int64, Int8)
 import Data.Kind (Type)
 import Data.List (sortOn)
@@ -550,8 +550,8 @@ parseDuration input
     | otherwise = go True 0 t
   where
     t = Text.strip input
-    isD ch = ch >= '0' && ch <= '9'
-    isA ch = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
+    isD = isDigit
+    isA ch = isAsciiLower ch || isAsciiUpper ch
     go :: Bool -> Rational -> Text -> Maybe NominalDiffTime
     go first acc rest
         | Text.null rest = if acc <= limit then Just (fromRational acc) else Nothing
