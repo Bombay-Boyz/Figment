@@ -22,6 +22,14 @@ New modules make this a minor version under the PVP.
   durations are property-tested. A nightly `fuzz.yml` workflow runs them
   with 200 000 cases per property.
 
+- `Figment.Schema`: a schema derived from your types (`HasSchema`,
+  `schemaFor`), annotated by path (`annotate`, `doc`, `range`, `allowed`),
+  with defaults (`withDefaults`), validation (`checkSchema`, `checkLoaded`)
+  and output as a Markdown settings reference (`renderMarkdown`) and a JSON
+  Schema, draft 2020-12 (`renderJsonSchema`). Checked against the decoder on
+  20 000 generated documents and against Python's `jsonschema` on 4 000
+  valid and damaged ones.
+
 ### Fixed
 - A named pipe (FIFO) passed to `file` is refused with an error instead of
   blocking start-up until a writer appears (POSIX; new dependency `unix`).

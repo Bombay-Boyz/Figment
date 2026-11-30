@@ -16,6 +16,7 @@ import Figment.Test.MergeLaws qualified as MergeLaws
 import Figment.Test.Partial qualified as Partial
 import Figment.Test.Providers qualified as Providers
 import Figment.Test.Readme qualified as Readme
+import Figment.Test.Schema qualified as SchemaTests
 import Figment.Test.Stress qualified as Stress
 import Figment.Test.Tutorial qualified as Tutorial
 
@@ -38,6 +39,7 @@ main = do
             , Hardening.tests
             , AuditFixes.tests
             , Stress.tests
+            , SchemaTests.tests
             , Readme.tests
             , Tutorial.tests
             ]
