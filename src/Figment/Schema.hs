@@ -86,7 +86,7 @@ import Data.Int (Int16, Int32, Int64, Int8)
 import Data.Kind (Type)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust)
+import Data.Maybe (isJust, maybeToList)
 import Data.Proxy (Proxy (..))
 import Data.Scientific (Scientific)
 import Data.Scientific qualified as Sci
@@ -661,7 +661,7 @@ children key s = case schemaType s of
     TTuple es -> concat [nested (key <> "." <> tshow i) e | (i, e) <- zip [0 :: Int ..] es]
     _ -> []
   where
-    below e = nested (key <> ".*") e
+    below = nested (key <> ".*")
     nested k e = case schemaType e of
         TObject _ _ -> Row k (typeText e) True Nothing (docText e) : children k e
         TArray _ _ -> children k e
@@ -671,7 +671,7 @@ children key s = case schemaType s of
 docText :: Schema -> Text
 docText s =
     Text.unwords $
-        [d | Just d <- [schemaDoc s]]
+        maybeToList (schemaDoc s)
             ++ ["Deprecated: " <> d | Just d <- [schemaDeprecated s]]
 
 defaultText :: Schema -> Maybe Text
@@ -754,7 +754,7 @@ node s
     obj = Aeson.object
     meta =
         [("description", Aeson.String d) | Just d <- [schemaDoc s]]
-            ++ [("default", toAeson d) | Just d <- [schemaDefault s], not (hidesValues s)]
+            ++ [("default", toAeson d) | not (hidesValues s), Just d <- [schemaDefault s]]
             ++ [("examples", Aeson.toJSON (map toAeson (schemaExamples s))) | not (null (schemaExamples s)), not (hidesValues s)]
             ++ [("deprecated", Aeson.Bool True) | isJust (schemaDeprecated s)]
             ++ [("writeOnly", Aeson.Bool True) | schemaSecret s]
