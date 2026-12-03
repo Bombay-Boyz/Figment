@@ -83,6 +83,7 @@ library
     Figment.Provider.Yaml
     Figment.Report
     Figment.Runtime
+    Figment.Schema
     Figment.Tutorial
     Figment.Value
   other-modules:
@@ -130,6 +131,7 @@ test-suite figment-test
     Figment.Test.Adversarial
     Figment.Test.Hardening
     Figment.Test.AuditFixes
+    Figment.Test.Schema
     Figment.Test.Stress
     Figment.Test.Readme
     Figment.Test.Tutorial

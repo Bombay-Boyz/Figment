@@ -241,6 +241,44 @@ s1  <- awaitChange rt 1                   -- blocks until the version exceeds 1
 for every key (provider, native name such as `APP_DB__PORT`, file and
 position) without ever printing a value, so it is safe in logs.
 
+## Describing your configuration
+
+`Figment.Schema` derives a description of your configuration from the same
+types you decode into, so documentation and editor support cannot drift out
+of date.
+
+```haskell
+import Figment.Schema
+
+data Db = Db { url :: Text, poolSize :: Int } deriving stock Generic
+data App = App { host :: Text, port :: Int, db :: Db } deriving stock Generic
+instance HasSchema Db
+instance HasSchema App
+
+appSchema :: Schema
+appSchema = either (error . show) id $
+  annotate
+    [ ("port", doc "TCP port to listen on" <> range 1 65535)
+    , ("db.url", doc "Connection string")
+    ]
+    (schemaFor @App)
+```
+
+- `renderMarkdown appSchema` is a settings reference (key, type, required,
+  default, description) for your docs.
+- `renderJsonSchema appSchema` is a JSON Schema (draft 2020-12). Write it to
+  `app.schema.json` and editors will complete and check your config files.
+- `checkLoaded appSchema loaded` validates a loaded configuration, including
+  the ranges and allowed values a Haskell type cannot express, and reports
+  every problem at once with its path.
+
+A path that matches nothing in `annotate` is an error, so a renamed field
+cannot leave a stale annotation behind. `withDefaults` fills in defaults
+from a defaults-only figment and marks those fields as optional. Secrets
+(`Secret a`) and anything containing one never get a default or example in
+the output, and their values never appear in validation messages. Pass the
+same `Options` to `genericSchema` that you pass to `genericDecoder`.
+
 ## Testing your configuration
 
 `Figment.Jail.withJail` runs a test in a fresh temporary working
