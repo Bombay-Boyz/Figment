@@ -115,7 +115,7 @@ jobs:
           unzip -q fourmolu.zip
           chmod +x fourmolu-0.21.0.0-linux-x86_64/fourmolu
       - name: Check formatting
-        run: ./fourmolu-0.21.0.0-linux-x86_64/fourmolu --mode check src test bench
+        run: ./fourmolu-0.21.0.0-linux-x86_64/fourmolu --mode check src test bench conformance
 
   # The library touches the file system, the environment and paths, which
   # differ per OS. Green on every OS, so blocking.

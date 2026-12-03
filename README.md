@@ -114,10 +114,11 @@ workers = 32
 | `F.fromText fmt text` | configuration held in memory |
 | formats `F.json`, `F.toml`, `F.yaml` | each parser enforces depth and size limits *while parsing*, rejects duplicate keys, and (TOML, YAML) records line and column for every value |
 | `F.prefixed "APP_"` | environment variables, Rust semantics: no splitting unless `Env.split "__"`; values are typed (`8080`, `true`, `[1, 2]`, `{a = 1}`) while keeping the original text (so a `Text` field gets `007`, not `7`); conflicts are errors; see `Figment.Provider.Env` for `only`, `ignore`, `mapKeys`, `global`, ... |
+| `Directory.directory path` | one file per key: Kubernetes `ConfigMap` and `Secret` volumes, Docker and Swarm secrets, systemd credentials. One trailing newline is removed, values are typed like environment variables, sub-directories nest, `Directory.split "__"` nests on a separator in file names, and a symbolic link that leaves the directory is an error, so an untrusted mount cannot be used to read other files. See `Figment.Provider.Directory` |
 | `F.cli args` | `--key=value`, `--flag`, `--no-flag`, `--db.port=1`, `--` ends options; see `Figment.Provider.Cli` |
 | `F.defaults x`, `F.globals x`, `F.keyed "db.port" x` | any `ToJSON` value; errors point at the Haskell source line |
 | a `Figment` | figments nest, keeping the provenance of every inner value |
-| your own | implement the three-method `Provider` class |
+| your own | implement the `Provider` class, and prove it behaves with the conformance suite (below) |
 
 Format details: TOML dates and times arrive as ISO 8601 strings and
 decode straight into `Day`, `LocalTime`, `ZonedTime`, `UTCTime`; `inf`
@@ -286,6 +287,33 @@ directory with a snapshot of the environment, restores both afterwards,
 and serialises jails process-wide, so jailed tests are safe under a
 parallel runner. `Env.fromList` gives an environment provider fixed
 variables, with no global state at all.
+
+## Writing your own provider
+
+A provider is a type with a `Provider` instance: `metadata` names it,
+`provide` reads it (enforcing the `Limits` it is given) and returns one
+dictionary per profile. The rules every built-in source follows (never
+throw, answer the same every time, tag every value with its source,
+stay within the limits, fail with an error that names the source) are
+written down once, as a test suite you can point at your own provider.
+It lives in the public sub-library `figment:conformance`:
+
+```haskell
+import Figment.Provider.Conformance
+
+tests :: TestTree
+tests = conformanceTests (conformance "my provider")
+  { cfValid     = [valid "one key" (myProvider "port=1") (Just (object ["port" .= (1 :: Int)]))]
+  , cfInvalid   = [invalid "garbage" (myProvider "\0\0")]
+  , cfOversized = [oversized "too wide" tinyLimits (myProvider hugeInput)]
+  }
+```
+
+A provider that needs fixtures (a directory of files, a local server)
+supplies them with `Setup` instead of `plain`. Figment's own providers
+run through the same suite; it found, among other things, that
+environment variables and command-line arguments checked each value
+against `maxNodes` and `maxDepth` but never the whole.
 
 ## Compared with Rust figment
 

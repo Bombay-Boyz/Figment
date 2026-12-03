@@ -182,4 +182,4 @@ instance Provider Env where
             failures = lefts parsed
         pure $ case fromErrorList failures of
             Just es -> Left es
-            Nothing -> Map.singleton (envProfile e) <$> nest RejectDuplicates (rights parsed)
+            Nothing -> Map.singleton (envProfile e) <$> (nest RejectDuplicates (rights parsed) >>= withinLimits lim)

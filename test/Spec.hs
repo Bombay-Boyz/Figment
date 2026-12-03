@@ -7,7 +7,9 @@ import Test.Tasty
 import Figment.Test.Adversarial qualified as Adversarial
 import Figment.Test.AuditFixes qualified as AuditFixes
 import Figment.Test.Cli qualified as Cli
+import Figment.Test.Conformance qualified as ConformanceTests
 import Figment.Test.Decode qualified as Decode
+import Figment.Test.Directory qualified as Directory
 import Figment.Test.Env qualified as Env
 import Figment.Test.Errors qualified as Errors
 import Figment.Test.Figment qualified as Figment
@@ -40,6 +42,8 @@ main = do
             , AuditFixes.tests
             , Stress.tests
             , SchemaTests.tests
+            , ConformanceTests.tests
+            , Directory.tests
             , Readme.tests
             , Tutorial.tests
             ]
