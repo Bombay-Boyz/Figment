@@ -30,7 +30,22 @@ New modules make this a minor version under the PVP.
   20 000 generated documents and against Python's `jsonschema` on 4 000
   valid and damaged ones.
 
+- `Figment.Provider.Directory`: a directory of files, one file per key, for
+  Kubernetes `ConfigMap` and `Secret` volumes (including the
+  `key -> ..data/key` layout), Docker secrets and systemd credentials.
+  Symbolic links that leave the directory, link cycles and named pipes are
+  reported rather than followed; size, file count and nesting are bounded
+  by the limits.
+- `Figment.Provider.Conformance`, in the new public sub-library
+  `figment:conformance`: the behaviour every provider must have, as a tasty
+  suite for authors of their own providers. All built-in providers run
+  through it.
+
 ### Fixed
+- Environment variables, command-line arguments and files now enforce
+  `maxNodes` and `maxDepth` on the whole source, not only on each value:
+  1 000 small variables, or a key `a.b.c...` a hundred segments deep, were
+  accepted whatever the limits. Found by the conformance suite.
 - A named pipe (FIFO) passed to `file` is refused with an error instead of
   blocking start-up until a writer appears (POSIX; new dependency `unix`).
 - 22 hlint findings in the library; the hlint, format and OS-matrix CI jobs

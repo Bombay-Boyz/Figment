@@ -5,13 +5,16 @@ conflict instead of silently dropping data.
 module Figment.Internal.Nest (
     Duplicates (..),
     nest,
+    withinLimits,
 ) where
 
+import Data.Foldable (toList)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Text (Text)
 
 import Figment.Error
+import Figment.Limits
 import Figment.Path
 import Figment.Value
 
@@ -62,3 +65,28 @@ nest policy entries =
 
     toValue (Leaf _ v) = v
     toValue (Branch _ m) = mkValue (Dict (Map.map toValue m))
+
+{- | Check a finished dictionary against the limits: nesting (the root
+dictionary is depth 1) and the number of values below the root. The
+parsers enforce these while they build a tree; sources that assemble one
+from many small pieces (environment variables, arguments, files) need
+this check on the whole, because each piece can be within the limits
+while the sum is not.
+-}
+withinLimits :: Limits -> Dict -> Either ConfigErrors Dict
+withinLimits lim d
+    | depth d > maxDepth lim = Left (single (configError (DepthExceeded (maxDepth lim))))
+    | count d > maxNodes lim = Left (single (configError (TooManyNodes (maxNodes lim))))
+    | otherwise = Right d
+  where
+    depth m = 1 + maximum (0 : map (depthOf . valueNode) (Map.elems m))
+    depthOf = \case
+        Dict m -> depth m
+        Array xs -> 1 + maximum (0 : map (depthOf . valueNode) (toList xs))
+        _ -> 0
+    count m = sum (map (countOf . valueNode) (Map.elems m))
+    countOf n =
+        1 + case n of
+            Dict m -> count m
+            Array xs -> sum (map (countOf . valueNode) (toList xs))
+            _ -> 0
