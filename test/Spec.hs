@@ -21,11 +21,14 @@ import Figment.Test.Readme qualified as Readme
 import Figment.Test.Schema qualified as SchemaTests
 import Figment.Test.Stress qualified as Stress
 import Figment.Test.Tutorial qualified as Tutorial
+import System.Environment.Blank qualified as Blank
 
 main :: IO ()
 main = do
     -- resolved before any test runs: Jail changes the working directory
     goldenDir <- (</> ("test" </> "golden")) <$> getCurrentDirectory
+    -- before any test runs, so that every jail snapshot contains it (see Hardening)
+    Blank.setEnv "FIGMENT_HARDENING_EMPTY" "" True
     defaultMain $
         testGroup
             "figment"

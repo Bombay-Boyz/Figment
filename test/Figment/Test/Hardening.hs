@@ -8,14 +8,13 @@ quadratic behaviour by orders of magnitude, not by percentages.
 -}
 module Figment.Test.Hardening (tests) where
 
-import Control.Exception (bracket_, evaluate, try)
+import Control.Exception (evaluate, try)
 import Data.Either (isLeft)
 import Data.Map.Strict qualified as Map
 import Data.Text (Text)
 import Data.Text qualified as Text
 import GHC.Generics (Generic)
 import System.Environment qualified as Env
-import System.Environment.Blank qualified as Blank
 import System.Info (os)
 import Test.Tasty
 import Test.Tasty.HUnit
@@ -301,9 +300,14 @@ jail =
                 pure ()
         , testCase "an environment variable that was empty before the jail is empty after it" $
             -- Windows cannot hold an empty variable: setting one removes it.
+            -- FIGMENT_HARDENING_EMPTY is set to "" by test/Spec.hs before any
+            -- test starts. Setting it here would race with jails running in
+            -- other test threads, which unset on exit every variable that was
+            -- not in their snapshot.
             if os == "mingw32"
                 then pure ()
-                else bracket_ (Blank.setEnv "FIGMENT_HARDENING_EMPTY" "" True) (Env.unsetEnv "FIGMENT_HARDENING_EMPTY") $ do
+                else do
+                    Env.lookupEnv "FIGMENT_HARDENING_EMPTY" >>= (@?= Just "")
                     Jail.withJail $ \j -> Jail.setEnv j "FIGMENT_HARDENING_EMPTY" "changed"
                     Env.lookupEnv "FIGMENT_HARDENING_EMPTY" >>= (@?= Just "")
         , testCase "S2: custom messages and hints cannot forge lines or hide characters" $ do
