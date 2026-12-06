@@ -24,8 +24,8 @@ once, each with its key path, the provider-native name (@APP_PORT@,
 
 This module re-exports the whole API. Import it qualified, because it
 exports 'join', 'merge' and 'from'. Options for individual providers
-live in "Figment.Provider.Env", "Figment.Provider.Cli" and
-"Figment.Provider.Format". Test helpers are in "Figment.Jail".
+live in "Figment.Provider.Env", "Figment.Provider.Cli",
+"Figment.Provider.Directory" and "Figment.Provider.Format". Test helpers are in "Figment.Jail".
 -}
 module Figment (
     -- * Building a figment

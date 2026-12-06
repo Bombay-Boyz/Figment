@@ -7,7 +7,9 @@ import Test.Tasty
 import Figment.Test.Adversarial qualified as Adversarial
 import Figment.Test.AuditFixes qualified as AuditFixes
 import Figment.Test.Cli qualified as Cli
+import Figment.Test.Conformance qualified as ConformanceTests
 import Figment.Test.Decode qualified as Decode
+import Figment.Test.Directory qualified as Directory
 import Figment.Test.Env qualified as Env
 import Figment.Test.Errors qualified as Errors
 import Figment.Test.Figment qualified as Figment
@@ -19,11 +21,14 @@ import Figment.Test.Readme qualified as Readme
 import Figment.Test.Schema qualified as SchemaTests
 import Figment.Test.Stress qualified as Stress
 import Figment.Test.Tutorial qualified as Tutorial
+import System.Environment.Blank qualified as Blank
 
 main :: IO ()
 main = do
     -- resolved before any test runs: Jail changes the working directory
     goldenDir <- (</> ("test" </> "golden")) <$> getCurrentDirectory
+    -- before any test runs, so that every jail snapshot contains it (see Hardening)
+    Blank.setEnv "FIGMENT_HARDENING_EMPTY" "" True
     defaultMain $
         testGroup
             "figment"
@@ -40,6 +45,8 @@ main = do
             , AuditFixes.tests
             , Stress.tests
             , SchemaTests.tests
+            , ConformanceTests.tests
+            , Directory.tests
             , Readme.tests
             , Tutorial.tests
             ]

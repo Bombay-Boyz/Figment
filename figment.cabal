@@ -76,6 +76,7 @@ library
     Figment.Path
     Figment.Profile
     Figment.Provider.Cli
+    Figment.Provider.Directory
     Figment.Provider.Env
     Figment.Provider.Format
     Figment.Provider.Json
@@ -88,6 +89,7 @@ library
     Figment.Value
   other-modules:
     Figment.Internal.Budget
+    Figment.Internal.File
     Figment.Internal.Nest
     Figment.Internal.Number
     Figment.Internal.Text
@@ -113,6 +115,22 @@ library
   if !os(windows)
     build-depends: unix >= 2.8 && < 2.9
 
+library conformance
+  import:           shared
+  visibility:       public
+  hs-source-dirs:   conformance
+  exposed-modules:
+    Figment.Provider.Conformance
+  build-depends:
+      base
+    , figment
+    , aeson
+    , containers
+    , tasty        >= 1.4  && < 1.6
+    , tasty-hunit  >= 0.10 && < 0.11
+    , text
+    , vector
+
 test-suite figment-test
   import:           shared
   type:             exitcode-stdio-1.0
@@ -125,6 +143,8 @@ test-suite figment-test
     Figment.Test.Decode
     Figment.Test.Partial
     Figment.Test.Providers
+    Figment.Test.Conformance
+    Figment.Test.Directory
     Figment.Test.Env
     Figment.Test.Cli
     Figment.Test.Errors
@@ -138,6 +158,7 @@ test-suite figment-test
   build-depends:
       base
     , figment
+    , figment:conformance
     , aeson
     , bytestring
     , containers

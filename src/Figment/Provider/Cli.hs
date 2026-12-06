@@ -134,7 +134,7 @@ instance Provider Cli where
                 failures = malformed ++ invalid ++ lefts entries
              in case fromErrorList failures of
                     Just es -> Left es
-                    Nothing -> Map.singleton (cliProfile c) <$> nest LastWins (rights entries)
+                    Nothing -> Map.singleton (cliProfile c) <$> (nest LastWins (rights entries) >>= withinLimits lim)
 
 {- | The option as the user typed it, without any @=value@: what error
 messages call the argument.
