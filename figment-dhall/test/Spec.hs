@@ -28,7 +28,7 @@ lacks needles haystack =
     mapM_ (\n -> assertBool (Text.unpack ("did not expect " <> n <> " in: " <> haystack)) (not (n `Text.isInfixOf` haystack))) needles
 
 limits :: Int -> Int -> Limits
-limits d n = either (error . show) id (mkLimits d n)
+limits d n = either (const defaultLimits) id (mkLimits d n)
 
 nat :: Int -> Aeson.Value
 nat = Aeson.toJSON

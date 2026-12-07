@@ -71,9 +71,9 @@ main =
                 withRuntime $ \_ rt -> do
                     let app = configApp statusOnly rt
                     mapM_
-                        (\p -> replyStatus <$> get app p >>= (@?= status404))
+                        (\p -> get app p >>= (@?= status404) . replyStatus)
                         ["/sources", "/errors", "/schema", "/schema.md", "/reload", "/nope", "/"]
-                    replyStatus <$> post app "/reload" >>= (@?= status404)
+                    post app "/reload" >>= (@?= status404) . replyStatus
             , testCase "a known path with the wrong method is 405 and names the right one" $
                 withRuntime $ \_ rt -> do
                     let app = configApp everything rt
@@ -126,13 +126,13 @@ main =
                 withRuntime $ \_ rt -> do
                     let ok req = pure (lookup "Authorization" (requestHeaders req) == Just "Bearer let-me-in")
                         app = configApp (authorise ok everything) rt
-                    replyStatus <$> get app "/status" >>= (@?= status403)
-                    replyStatus <$> post app "/reload" >>= (@?= status403)
-                    replyStatus <$> get app "/nope" >>= (@?= status404)
+                    get app "/status" >>= (@?= status403) . replyStatus
+                    post app "/reload" >>= (@?= status403) . replyStatus
+                    get app "/nope" >>= (@?= status404) . replyStatus
                     r <- call app (request methodGet "/status" [("Authorization", "Bearer let-me-in")])
                     replyStatus r @?= status200
                     -- a wrong method is only revealed to someone who is allowed in
-                    replyStatus <$> post app "/status" >>= (@?= status403)
+                    post app "/status" >>= (@?= status403) . replyStatus
             , testCase "the schema is served as JSON Schema and as Markdown, without secrets" $
                 withRuntime $ \_ rt -> do
                     let app = configApp everything rt
@@ -152,8 +152,8 @@ main =
                     let inner :: Application
                         inner req respond = respond (responseLBS status200 [] (LBC.pack (show (pathInfo req))))
                         app = mountAt ["_figment"] everything rt inner
-                    replyStatus <$> get app "/_figment/status" >>= (@?= status200)
-                    replyStatus <$> get app "/_figment/nope" >>= (@?= status404)
+                    get app "/_figment/status" >>= (@?= status200) . replyStatus
+                    get app "/_figment/nope" >>= (@?= status404) . replyStatus
                     other <- get app "/hello/world"
                     replyStatus other @?= status200
                     replyBody other @?= "[\"hello\",\"world\"]"
@@ -163,5 +163,5 @@ main =
                     longer <- get app "/_figmentx/status"
                     replyBody longer @?= "[\"_figmentx\",\"status\"]"
                     -- the bare prefix is the prefix, and has no endpoint of its own
-                    replyStatus <$> get app "/_figment" >>= (@?= status404)
+                    get app "/_figment" >>= (@?= status404) . replyStatus
             ]
