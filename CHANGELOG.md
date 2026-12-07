@@ -41,6 +41,14 @@ New modules make this a minor version under the PVP.
   suite for authors of their own providers. All built-in providers run
   through it.
 
+- Ecosystem packages, in this repository and built with
+  `cabal.ecosystem.project`: `figment-wai` (configuration introspection and
+  reload over HTTP for Warp, Servant and any WAI framework), `figment-dhall`
+  (Dhall as a format, with imports refused), and two complete, tested
+  examples (Warp, Servant). A new workflow, `ecosystem.yml`, builds them on
+  GHC 9.10 and 9.12 with warnings as errors and runs each example against
+  real HTTP requests (`scripts/smoke-examples.sh`).
+
 ### Fixed
 - Environment variables, command-line arguments and files now enforce
   `maxNodes` and `maxDepth` on the whole source, not only on each value:

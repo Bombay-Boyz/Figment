@@ -315,6 +315,21 @@ run through the same suite; it found, among other things, that
 environment variables and command-line arguments checked each value
 against `maxNodes` and `maxDepth` but never the whole.
 
+## Ecosystem
+
+Packages that connect Figment to other libraries live in this repository
+and are versioned separately, so the core library keeps its small
+dependency footprint.
+
+| package | what it does |
+| --- | --- |
+| [`figment-wai`](figment-wai) | `/status`, `/sources`, `/errors`, `/schema`, `/schema.md` and `POST /reload` for a running service, as a plain WAI `Application`: use it with Warp, as a Servant `Raw` endpoint, or with any WAI framework. Only `status` is on by default, every request goes through your authorisation hook, and values are never served. |
+| [`figment-dhall`](figment-dhall) | Dhall as a configuration format: `F.file Dhall.dhall "config.dhall"`. Imports are refused, so evaluating a file cannot read other files, the environment or the network; evaluation is time-limited and every Figment limit applies. |
+| [`examples/`](examples) | a complete Warp service and the same service as a Servant API: TOML plus environment variables, a `Secret`, reload on `SIGHUP`, introspection behind a bearer token. Built, tested and run against real HTTP requests in CI. |
+
+They are built with their own project file:
+`cabal build all --project-file=cabal.ecosystem.project`.
+
 ## Compared with Rust figment
 
 Feature parity: providers, the four strategies, profiles (default,

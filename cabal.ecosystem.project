@@ -1,0 +1,21 @@
+-- The ecosystem packages (WAI/Warp/Servant adapter, Dhall format, examples)
+-- live beside the core library but are built separately, so that their
+-- dependencies (wai, warp, servant, dhall) never touch the core package's
+-- CI matrix or its dependency footprint:
+--
+--   cabal build all --project-file=cabal.ecosystem.project
+--   cabal test  all --project-file=cabal.ecosystem.project
+--
+-- The root cabal.project builds only the core library.
+packages:
+  .
+  figment-wai
+  figment-dhall
+  examples/warp-example
+  examples/servant-example
+
+-- Pinned for reproducible builds. Move it forward deliberately.
+index-state: 2026-11-01T00:00:00Z
+
+tests: True
+benchmarks: False

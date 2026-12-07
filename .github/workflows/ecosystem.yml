@@ -1,0 +1,85 @@
+# The packages that integrate Figment with other libraries: figment-wai
+# (Warp, Servant and any other WAI framework), figment-dhall, and the two
+# examples. They use their own project file, so the core CI is unaffected.
+name: ecosystem
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecosystem-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: --project-file=cabal.ecosystem.project
+
+jobs:
+  adapters:
+    name: figment-wai and figment-dhall, GHC ${{ matrix.ghc }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.10.3', '9.12.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: latest
+      - run: cabal update
+      - name: Plan
+        run: cabal build figment-wai figment-dhall $PROJECT --enable-tests --dry-run
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: eco-${{ runner.os }}-${{ matrix.ghc }}-${{ hashFiles('**/plan.json') }}
+          restore-keys: eco-${{ runner.os }}-${{ matrix.ghc }}-
+      - name: Build (warnings are errors)
+        run: cabal build figment-wai figment-dhall $PROJECT --enable-tests --ghc-options=-Werror
+      - name: Test
+        run: cabal test figment-wai figment-dhall $PROJECT --test-show-details=direct
+
+  examples:
+    name: Warp and Servant examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: latest
+      - run: cabal update
+      - run: cabal build figment-warp-example figment-servant-example $PROJECT --enable-tests --dry-run
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: eco-examples-${{ runner.os }}-${{ hashFiles('**/plan.json') }}
+          restore-keys: eco-examples-${{ runner.os }}-
+      - name: Build
+        run: cabal build figment-warp-example figment-servant-example $PROJECT --enable-tests
+      - name: Test
+        run: cabal test figment-warp-example figment-servant-example $PROJECT --test-show-details=direct
+      - name: Run each example and talk to it
+        shell: bash
+        run: bash scripts/smoke-examples.sh
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/hlint-setup@v2
+      - uses: haskell-actions/hlint-run@v2
+        with:
+          path: '["figment-wai/", "figment-dhall/", "examples/"]'
+          fail-on: warning

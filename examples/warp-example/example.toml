@@ -1,0 +1,8 @@
+# Configuration for the Figment Warp example.
+# Every key can be overridden from the environment: EXAMPLE_PORT=9000
+greeting = "world"
+port = 8080
+
+# Replace this before you deploy anything. It is also the bearer token for
+# the /_figment endpoints.
+token = "change-me"

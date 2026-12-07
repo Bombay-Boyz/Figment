@@ -1,0 +1,73 @@
+cabal-version:      3.0
+name:               figment-warp-example
+version:            0.1.0.0
+synopsis:           A Warp service configured with Figment, with live reload and config introspection
+description:
+  A small, complete service: TOML file plus environment variables, a secret,
+  reload on SIGHUP, and Figment's introspection endpoints (provenance,
+  schema, reload) behind a bearer token. Read @src/Example/Warp.hs@ first.
+license:            BSD-3-Clause
+license-file:       LICENSE
+author:             Sabrinathan Nair
+maintainer:         bombay.boyz@hotmail.com
+copyright:          (c) 2026 Sabrinathan Nair
+category:           Example
+build-type:         Simple
+tested-with:        GHC == 9.10.3
+extra-source-files:
+  example.toml
+
+common shared
+  default-language: GHC2021
+  default-extensions:
+    DeriveAnyClass
+    DerivingStrategies
+    LambdaCase
+    OverloadedStrings
+  ghc-options:
+    -Wall -Wcompat
+    -Wincomplete-uni-patterns -Wincomplete-record-updates
+    -Wmissing-export-lists -Wpartial-fields -Wredundant-constraints
+    -Widentities -Wunused-packages
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  exposed-modules:
+    Example.Warp
+  build-depends:
+      base         >= 4.20  && < 4.23
+    , bytestring   >= 0.11  && < 0.13
+    , figment      >= 0.3.1 && < 0.4
+    , figment-wai  >= 0.1   && < 0.2
+    , http-types   >= 0.12  && < 0.13
+    , text         >= 2.0.2 && < 2.2
+    , unix         >= 2.8   && < 2.9
+    , wai          >= 3.2   && < 3.3
+    , warp         >= 3.4   && < 3.5
+
+executable warp-example
+  import:           shared
+  ghc-options:      -threaded -rtsopts
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  build-depends:
+      base
+    , figment-warp-example
+
+test-suite warp-example-test
+  import:           shared
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  build-depends:
+      base
+    , bytestring
+    , figment
+    , figment-warp-example
+    , figment-wai
+    , http-types
+    , tasty        >= 1.4  && < 1.6
+    , tasty-hunit  >= 0.10 && < 0.11
+    , text
+    , wai
