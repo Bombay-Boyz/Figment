@@ -63,7 +63,7 @@ suite =
         , cfOversized =
             [ oversized "nested too deeply" (limits 10 100000) (fromText dhall (Text.replicate 100 "{ a = " <> "1" <> Text.replicate 100 " }"))
             , oversized "too many values" (limits 64 100) (fromText dhall ("{ a = [" <> Text.intercalate ", " (replicate 1000 "1") <> "] }"))
-            , oversized "too many bytes" (either (error . show) id (withMaxBytes 10 defaultLimits)) (fromText dhall "{ abc = \"defghijklmnop\" }")
+            , oversized "too many bytes" (either (const defaultLimits) id (withMaxBytes 10 defaultLimits)) (fromText dhall "{ abc = \"defghijklmnop\" }")
             ]
         }
 
