@@ -71,7 +71,7 @@ main =
                 withRuntime $ \_ rt -> do
                     let app = configApp statusOnly rt
                     mapM_
-                        (\p -> get app p >>= (@?= status404) . replyStatus)
+                        (\p -> do r <- get app p; replyStatus r @?= status404)
                         ["/sources", "/errors", "/schema", "/schema.md", "/reload", "/nope", "/"]
                     post app "/reload" >>= (@?= status404) . replyStatus
             , testCase "a known path with the wrong method is 405 and names the right one" $

@@ -2,6 +2,7 @@ module Main (main) where
 
 import Data.Aeson ((.=))
 import Data.Aeson qualified as Aeson
+import Data.Either (fromRight)
 import Data.Text (Text)
 import Data.Text qualified as Text
 import Test.Tasty
@@ -28,7 +29,7 @@ lacks needles haystack =
     mapM_ (\n -> assertBool (Text.unpack ("did not expect " <> n <> " in: " <> haystack)) (not (n `Text.isInfixOf` haystack))) needles
 
 limits :: Int -> Int -> Limits
-limits d n = either (const defaultLimits) id (mkLimits d n)
+limits d n = fromRight defaultLimits (mkLimits d n)
 
 nat :: Int -> Aeson.Value
 nat = Aeson.toJSON
@@ -63,7 +64,7 @@ suite =
         , cfOversized =
             [ oversized "nested too deeply" (limits 10 100000) (fromText dhall (Text.replicate 100 "{ a = " <> "1" <> Text.replicate 100 " }"))
             , oversized "too many values" (limits 64 100) (fromText dhall ("{ a = [" <> Text.intercalate ", " (replicate 1000 "1") <> "] }"))
-            , oversized "too many bytes" (either (const defaultLimits) id (withMaxBytes 10 defaultLimits)) (fromText dhall "{ abc = \"defghijklmnop\" }")
+            , oversized "too many bytes" (fromRight defaultLimits (withMaxBytes 10 defaultLimits)) (fromText dhall "{ abc = \"defghijklmnop\" }")
             ]
         }
 
