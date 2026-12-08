@@ -30,32 +30,37 @@ error: unknown variant `verbose`, expected one of `Debug`, `Info`
 
 ## Quick start
 
+<!-- snippet: quickstart -->
 ```haskell
-{-# LANGUAGE DeriveAnyClass, DeriveGeneric, DerivingStrategies #-}
-{-# LANGUAGE OverloadedStrings, TypeApplications #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
+
 
 import Data.Aeson ((.=))
-import qualified Data.Aeson as Aeson
+import Data.Aeson qualified as Aeson
 import Data.Function ((&))
 import Data.Text (Text)
 import GHC.Generics (Generic)
 
-import qualified Figment as F
+import Figment qualified as F
 
 data Config = Config
-  { name :: Text
-  , port :: Int
-  , debug :: Bool
-  }
-  deriving stock (Show, Generic)
-  deriving anyclass (F.FromConfig)
+    { name :: Text
+    , port :: Int
+    , debug :: Bool
+    }
+    deriving stock (Show, Generic)
+    deriving anyclass (F.FromConfig)
 
 figment :: F.Figment
 figment =
-  F.new
-    & F.merge (F.defaults (Aeson.object ["port" .= (8080 :: Int), "debug" .= False]))
-    & F.merge (F.file F.toml "App.toml")      -- optional; searched for upwards
-    & F.merge (F.prefixed "APP_")              -- APP_PORT=9000, APP_DEBUG=true
+    F.new
+        & F.merge (F.defaults (Aeson.object ["port" .= (8080 :: Int), "debug" .= False]))
+        & F.merge (F.file F.toml "App.toml") -- optional; searched for upwards
+        & F.merge (F.prefixed "APP_") -- APP_PORT=9000, APP_DEBUG=true
 
 main :: IO ()
 main = F.loadExtractOrThrow @Config figment >>= print
@@ -64,12 +69,18 @@ main = F.loadExtractOrThrow @Config figment >>= print
 Import `Figment` qualified: it exports `merge`, `join` and `from`. The
 README examples are compiled and run by the test suite.
 
-**New to figment?** Start with the tutorial,
-[`Figment.Tutorial`](https://hackage.haskell.org/package/figment/docs/Figment-Tutorial.html):
-sixteen short sections covering layering, environment variables, the
-command line, profiles, errors, decoding, provenance, partial
-configurations, library patterns, custom providers and testing. It also
-has a cheat sheet for Rust figment users and a guide for upgrading from
+**New to figment?** Start with the [tutorial](docs/tutorial.md): a file, then
+environment variables and flags on top of it, profiles, secrets, error
+messages you can act on, tests, live reload and a generated settings
+reference, building one small service. The [cookbook](docs/cookbook.md) has
+complete setups for Kubernetes, Docker, systemd, libraries, Dhall and your own
+file format, and [troubleshooting](docs/troubleshooting.md) explains the
+errors people meet first. Every Haskell block in these documents is copied
+from code that the test suite compiles and runs.
+
+[`Figment.Tutorial`](https://hackage.haskell.org/package/figment/docs/Figment-Tutorial.html)
+on Hackage goes deeper: decoding, provenance, partial configurations, custom
+providers, a cheat sheet for Rust figment users and a guide for upgrading from
 0.1.
 
 ## Concepts
@@ -170,20 +181,21 @@ Queries on a loaded configuration: `findValue`, `contains`,
 
 Write the record once, parameterised by a functor:
 
+<!-- snippet: partial -->
 ```haskell
 data ServerF f = Server
-  { host :: F.Field f Text
-  , listen :: F.Field f Int
-  , workers :: F.Field f Int
-  }
-  deriving stock (Generic)
+    { host :: F.Field f Text
+    , listen :: F.Field f Int
+    , workers :: F.Field f Int
+    }
+    deriving stock (Generic)
 
 instance F.Partial ServerF
 
-type Server = ServerF F.Identity   -- ordinary fields: host :: Text
+type Server = ServerF F.Identity -- ordinary fields: host :: Text
 
 serverDefaults :: ServerF Maybe
-serverDefaults = (F.emptyPartial @ServerF) {listen = Just 8080, workers = Just 4}
+serverDefaults = (F.emptyPartial @ServerF){listen = Just 8080, workers = Just 4}
 
 -- given a loaded configuration `loaded :: F.Loaded`, every missing field
 -- is reported at once, each with the env var, CLI flag, or file key
@@ -227,15 +239,17 @@ own layering.
 `Figment.Runtime` keeps the last good configuration while a program runs.
 `reload` re-reads every provider; if the new data is invalid the old value
 stays in force and the errors are returned. Figment does not watch files:
-call `reload` on a signal, timer or file-system event.
+call `reload` on a signal, timer or file-system event. The `figment` and `Config` below are the quick start\'s.
 
+<!-- snippet: runtime -->
 ```haskell
 import Figment.Runtime
 
-rt <- startRuntime (F.from (F.file F.toml "App.toml") <> F.from (F.prefixed "APP_")) F.extract
-cfg <- snapshotValue <$> snapshot rt      -- never blocks
-_   <- reload rt                          -- Left errs: old config kept
-s1  <- awaitChange rt 1                   -- blocks until the version exceeds 1
+
+rt <- either throwIO pure =<< startRuntime figment (F.extract @Config)
+cfg <- snapshotValue <$> snapshot rt -- never blocks
+_ <- reload rt -- Left errs: old config kept
+s1 <- awaitChange rt 1 -- blocks until the version exceeds 1
 ```
 
 `Figment.Report.renderSources` answers "where did this setting come from?"
@@ -248,21 +262,23 @@ position) without ever printing a value, so it is safe in logs.
 types you decode into, so documentation and editor support cannot drift out
 of date.
 
+<!-- snippet: schema -->
 ```haskell
 import Figment.Schema
 
-data Db = Db { url :: Text, poolSize :: Int } deriving stock Generic
-data App = App { host :: Text, port :: Int, db :: Db } deriving stock Generic
+data Db = Db {url :: Text, poolSize :: Int} deriving stock (Generic)
+data App = App {host :: Text, port :: Int, db :: Db} deriving stock (Generic)
 instance HasSchema Db
 instance HasSchema App
 
 appSchema :: Schema
-appSchema = either (error . show) id $
-  annotate
-    [ ("port", doc "TCP port to listen on" <> range 1 65535)
-    , ("db.url", doc "Connection string")
-    ]
-    (schemaFor @App)
+appSchema =
+    either (error . show) id $
+        annotate
+            [ ("port", doc "TCP port to listen on" <> range 1 65535)
+            , ("db.url", doc "Connection string")
+            ]
+            (schemaFor @App)
 ```
 
 - `renderMarkdown appSchema` is a settings reference (key, type, required,
@@ -298,16 +314,23 @@ stay within the limits, fail with an error that names the source) are
 written down once, as a test suite you can point at your own provider.
 It lives in the public sub-library `figment:conformance`:
 
+<!-- snippet: conformance -->
 ```haskell
 import Figment.Provider.Conformance
 
+
 tests :: TestTree
-tests = conformanceTests (conformance "my provider")
-  { cfValid     = [valid "one key" (myProvider "port=1") (Just (object ["port" .= (1 :: Int)]))]
-  , cfInvalid   = [invalid "garbage" (myProvider "\0\0")]
-  , cfOversized = [oversized "too wide" tinyLimits (myProvider hugeInput)]
-  }
+tests =
+    conformanceTests
+        (conformance "key=value")
+            { cfValid = [valid "one key" (fromText keyValue "port=1") (Just (Aeson.object ["port" .= (1 :: Int)]))]
+            , cfInvalid = [invalid "no equals sign" (fromText keyValue "oops")]
+            , cfOversized = [oversized "too many keys" tinyLimits (fromText keyValue hugeInput)]
+            }
 ```
+
+The example tests a format that reads `key=value` lines; the
+[cookbook](docs/cookbook.md#your-own-file-format) has all of it.
 
 A provider that needs fixtures (a directory of files, a local server)
 supplies them with `Setup` instead of `plain`. Figment's own providers

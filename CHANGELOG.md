@@ -49,6 +49,15 @@ New modules make this a minor version under the PVP.
   GHC 9.10 and 9.12 with warnings as errors and runs each example against
   real HTTP requests (`scripts/smoke-examples.sh`).
 
+- Documentation that cannot drift from the code: a tutorial, a cookbook and
+  a troubleshooting guide under `docs/`. Every Haskell block in them (and in
+  the README) is copied from a module under `test/Docs` that the test suite
+  compiles and runs, and the sample outputs (the error report, the
+  provenance listing, the settings reference) are files that the suite
+  compares with what the code prints. `python3 scripts/sync-docs.py` copies
+  code into the documents and `cabal test` fails if they differ. Doing this
+  found and fixed an error in the README's reload example.
+
 ### Fixed
 - Environment variables, command-line arguments and files now enforce
   `maxNodes` and `maxDepth` on the whole source, not only on each value:

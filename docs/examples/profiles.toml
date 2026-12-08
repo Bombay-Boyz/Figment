@@ -1,0 +1,17 @@
+[default]
+host = "127.0.0.1"
+port = 8080
+level = "debug"
+token = "dev-token"
+
+[default.db]
+url = "postgres://localhost/app"
+pool = 5
+
+[production]
+host = "0.0.0.0"
+port = 80
+level = "warn"
+
+[production.db]
+pool = 50

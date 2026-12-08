@@ -1,0 +1,6 @@
+db.pool: number from environment variables (prefix APP_) as `APP_DB__POOL`
+db.url: string from TOML source string at line 9, column 7
+host: string from TOML source string at line 1, column 8
+level: string from TOML source string at line 3, column 9
+port: number from environment variables (prefix APP_) as `APP_PORT`
+token: string from TOML source string at line 6, column 9

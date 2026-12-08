@@ -33,6 +33,10 @@ extra-source-files:
   test/golden/*.txt
   test/compile-fail/*.hs
   scripts/check-compile-fail.sh
+  scripts/sync-docs.py
+  docs/examples/*.toml
+  docs/examples/*.txt
+  docs/examples/*.md
 
 source-repository head
   type:     git
@@ -153,7 +157,13 @@ test-suite figment-test
     Figment.Test.AuditFixes
     Figment.Test.Schema
     Figment.Test.Stress
-    Figment.Test.Readme
+    Figment.Test.Docs
+    Docs.Extending
+    Docs.Partial
+    Docs.QuickStart
+    Docs.Runtime
+    Docs.Schema
+    Docs.Service
     Figment.Test.Tutorial
   build-depends:
       base

@@ -1,0 +1,15 @@
+4 configuration errors:
+
+error: invalid type: found string "eighty", expected an integer
+  --> key `port` in TOML source string at line 2, column 8
+
+error: unknown variant `verbose`, expected one of `Debug`, `Info`, `Warn`
+  --> key `level` in TOML source string at line 3, column 9
+
+error: missing field `url`
+  --> key `db.url`
+  = hint: no source sets it; it can be set as `db.url` in TOML source string
+
+error: missing field `token`
+  --> key `token`
+  = hint: no source sets it; it can be set as `token` in TOML source string

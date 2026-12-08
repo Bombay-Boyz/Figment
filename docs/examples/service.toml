@@ -1,0 +1,10 @@
+host = "127.0.0.1"
+port = 8080
+level = "info"
+
+# Development only. Real deployments set APP_TOKEN or mount a secret.
+token = "dev-token"
+
+[db]
+url = "postgres://localhost/app"
+pool = 10
