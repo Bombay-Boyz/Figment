@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1.0
+## 0.3.1.0 — 2026-12-12
 
 Driven by an independent audit of 0.3.0.0 and by measuring the TOML parser.
 New modules make this a minor version under the PVP.
