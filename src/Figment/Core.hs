@@ -185,7 +185,7 @@ data Loaded = Loaded
     -}
     }
 
--- | The only way to build a 'Loaded': derives the cached view.
+-- | The only way to build a t'Loaded': derives the cached view.
 mkLoaded :: Profile -> Map Profile Dict -> [Metadata] -> Limits -> Loaded
 mkLoaded prof dat srcs lim = Loaded prof dat srcs lim (selectView prof dat)
 

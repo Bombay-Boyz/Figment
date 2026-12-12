@@ -12,7 +12,6 @@ New modules make this a minor version under the PVP.
 - `Figment.Report`: `sources` and `renderSources` list every key with its
   provider, native name (such as `APP_DB__PORT`), file and position, and
   never a value, so the output is safe to log.
-
 - `FromConfig NominalDiffTime`: a number of seconds, or text such as `30s`,
   `250ms`, `1.5h`, `1h30m`; `parseDuration` is exported.
 - `enumKey`: a `FromConfigKey` for enumerations, so `Map Colour a` decodes.
@@ -21,7 +20,6 @@ New modules make this a minor version under the PVP.
   with aeson, YAML with JSON, TOML with a reference writer; paths and
   durations are property-tested. A nightly `fuzz.yml` workflow runs them
   with 200 000 cases per property.
-
 - `Figment.Schema`: a schema derived from your types (`HasSchema`,
   `schemaFor`), annotated by path (`annotate`, `doc`, `range`, `allowed`),
   with defaults (`withDefaults`), validation (`checkSchema`, `checkLoaded`)
@@ -29,7 +27,6 @@ New modules make this a minor version under the PVP.
   Schema, draft 2020-12 (`renderJsonSchema`). Checked against the decoder on
   20 000 generated documents and against Python's `jsonschema` on 4 000
   valid and damaged ones.
-
 - `Figment.Provider.Directory`: a directory of files, one file per key, for
   Kubernetes `ConfigMap` and `Secret` volumes (including the
   `key -> ..data/key` layout), Docker secrets and systemd credentials.
@@ -40,7 +37,6 @@ New modules make this a minor version under the PVP.
   `figment:conformance`: the behaviour every provider must have, as a tasty
   suite for authors of their own providers. All built-in providers run
   through it.
-
 - Ecosystem packages, in this repository and built with
   `cabal.ecosystem.project`: `figment-wai` (configuration introspection and
   reload over HTTP for Warp, Servant and any WAI framework), `figment-dhall`
@@ -48,7 +44,6 @@ New modules make this a minor version under the PVP.
   examples (Warp, Servant). A new workflow, `ecosystem.yml`, builds them on
   GHC 9.10 and 9.12 with warnings as errors and runs each example against
   real HTTP requests (`scripts/smoke-examples.sh`).
-
 - Documentation that cannot drift from the code: a tutorial, a cookbook and
   a troubleshooting guide under `docs/`. Every Haskell block in them (and in
   the README) is copied from a module under `test/Docs` that the test suite

@@ -59,3 +59,13 @@ Thumbs.db
 *.swo
 .idea/
 .vscode/
+
+# ==========================================
+# Patches and apply scripts (never committed)
+# ==========================================
+apply-*.py
+finish-*.py
+fix-*.py
+*.patch
+*.orig
+*.rej

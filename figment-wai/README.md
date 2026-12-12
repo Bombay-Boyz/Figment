@@ -48,7 +48,7 @@ server rt = hello :<|> Tagged (configApp endpoints rt)
 
 Servant strips the segments it consumed, so `configApp` sees `/status`.
 Complete, tested versions of both are in
-[`examples/`](../examples).
+[`examples/`](https://github.com/Bombay-Boyz/Figment/tree/main/examples).
 
 ## Testing your own service
 

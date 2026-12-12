@@ -15,7 +15,7 @@ checks everything that Figment's other sources promise:
 >   , cfOversized = [oversized "wide" tinyLimits (myProvider bigInput)]
 >   }
 
-A provider that needs fixtures (a directory of files, say) uses 'Setup'
+A provider that needs fixtures (a directory of files, say) uses t'Setup'
 instead of 'plain' so the fixtures exist while the checks run.
 
 What is checked, for every valid input:
@@ -100,7 +100,7 @@ data Conformance p = Conformance
 
 {- | How to obtain a provider for one test. Most providers are plain
 values ('plain'); one that needs fixtures (a directory, a server, a
-temporary file) wraps its set-up and tear-down in 'Setup', which runs
+temporary file) wraps its set-up and tear-down in t'Setup', which runs
 around every check.
 -}
 newtype Setup p = Setup (forall r. (p -> IO r) -> IO r)

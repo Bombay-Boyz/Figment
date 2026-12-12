@@ -1,0 +1,37 @@
+# Is the repository fit to release? Builds the three source tarballs the way
+# a downstream packager would, tests them with warnings as errors, builds
+# the Haddock for Hackage, and checks versions, changelogs, README links and
+# scratch files. Run it by hand before an upload; it also runs on release tags.
+# It never uploads or tags anything.
+name: release-check
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*', 'figment-wai-v*', 'figment-dhall-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: '9.12.4'
+          cabal-version: latest
+      - run: cabal update
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: release-${{ runner.os }}-${{ hashFiles('**/*.cabal', 'cabal.ecosystem.project') }}
+          restore-keys: release-${{ runner.os }}-
+      # On a tag, an undated changelog entry fails; by hand it is a warning.
+      - name: Check
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then strict=--strict; else strict=; fi
+          bash scripts/check-release.sh $strict

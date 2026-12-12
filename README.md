@@ -69,12 +69,12 @@ main = F.loadExtractOrThrow @Config figment >>= print
 Import `Figment` qualified: it exports `merge`, `join` and `from`. The
 README examples are compiled and run by the test suite.
 
-**New to figment?** Start with the [tutorial](docs/tutorial.md): a file, then
+**New to figment?** Start with the [tutorial](https://github.com/Bombay-Boyz/Figment/blob/main/docs/tutorial.md): a file, then
 environment variables and flags on top of it, profiles, secrets, error
 messages you can act on, tests, live reload and a generated settings
-reference, building one small service. The [cookbook](docs/cookbook.md) has
+reference, building one small service. The [cookbook](https://github.com/Bombay-Boyz/Figment/blob/main/docs/cookbook.md) has
 complete setups for Kubernetes, Docker, systemd, libraries, Dhall and your own
-file format, and [troubleshooting](docs/troubleshooting.md) explains the
+file format, and [troubleshooting](https://github.com/Bombay-Boyz/Figment/blob/main/docs/troubleshooting.md) explains the
 errors people meet first. Every Haskell block in these documents is copied
 from code that the test suite compiles and runs.
 
@@ -330,7 +330,7 @@ tests =
 ```
 
 The example tests a format that reads `key=value` lines; the
-[cookbook](docs/cookbook.md#your-own-file-format) has all of it.
+[cookbook](https://github.com/Bombay-Boyz/Figment/blob/main/docs/cookbook.md#your-own-file-format) has all of it.
 
 A provider that needs fixtures (a directory of files, a local server)
 supplies them with `Setup` instead of `plain`. Figment's own providers
@@ -346,9 +346,9 @@ dependency footprint.
 
 | package | what it does |
 | --- | --- |
-| [`figment-wai`](figment-wai) | `/status`, `/sources`, `/errors`, `/schema`, `/schema.md` and `POST /reload` for a running service, as a plain WAI `Application`: use it with Warp, as a Servant `Raw` endpoint, or with any WAI framework. Only `status` is on by default, every request goes through your authorisation hook, and values are never served. |
-| [`figment-dhall`](figment-dhall) | Dhall as a configuration format: `F.file Dhall.dhall "config.dhall"`. Imports are refused, so evaluating a file cannot read other files, the environment or the network; evaluation is time-limited and every Figment limit applies. |
-| [`examples/`](examples) | a complete Warp service and the same service as a Servant API: TOML plus environment variables, a `Secret`, reload on `SIGHUP`, introspection behind a bearer token. Built, tested and run against real HTTP requests in CI. |
+| [`figment-wai`](https://github.com/Bombay-Boyz/Figment/tree/main/figment-wai) | `/status`, `/sources`, `/errors`, `/schema`, `/schema.md` and `POST /reload` for a running service, as a plain WAI `Application`: use it with Warp, as a Servant `Raw` endpoint, or with any WAI framework. Only `status` is on by default, every request goes through your authorisation hook, and values are never served. |
+| [`figment-dhall`](https://github.com/Bombay-Boyz/Figment/tree/main/figment-dhall) | Dhall as a configuration format: `F.file Dhall.dhall "config.dhall"`. Imports are refused, so evaluating a file cannot read other files, the environment or the network; evaluation is time-limited and every Figment limit applies. |
+| [`examples/`](https://github.com/Bombay-Boyz/Figment/tree/main/examples) | a complete Warp service and the same service as a Servant API: TOML plus environment variables, a `Secret`, reload on `SIGHUP`, introspection behind a bearer token. Built, tested and run against real HTTP requests in CI. |
 
 They are built with their own project file:
 `cabal build all --project-file=cabal.ecosystem.project`.

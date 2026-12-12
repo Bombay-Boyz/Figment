@@ -23,11 +23,11 @@ data Mode
     | Comment
     | -- | @"…"@
       Basic
-    | -- | @'…'@
+    | -- | a single-quoted string
       Literal
     | -- | @"""…"""@
       MultiBasic
-    | -- | @'''…'''@
+    | -- | a multi-line single-quoted string
       MultiLiteral
 
 {- | The most structural characters (see 'scanOverflow') a source may hold

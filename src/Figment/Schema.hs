@@ -18,7 +18,7 @@ types that are decoded from it.
 >     ]
 >     (schemaFor @App)
 
-From a 'Schema' you get
+From a t'Schema' you get
 
 * 'renderMarkdown': a settings reference for your documentation,
 * 'renderJsonSchema': a JSON Schema (draft 2020-12) that editors use to
@@ -468,7 +468,7 @@ data SchemaError = SchemaError
 
 {- | Check a configuration value against a schema. Every problem is
 reported, each with its path. Messages never contain the value of a
-'Secret'.
+t'Secret'.
 -}
 checkSchema :: Schema -> Value -> [SchemaError]
 checkSchema = go root
